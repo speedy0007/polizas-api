@@ -1,0 +1,44 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: polizas-api
+  datasource:
+    url: jdbc:h2:mem:polizasdb;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+  h2:
+    console:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+# Parámetros de negocio y seguridad (en producción vendrían de variables de entorno / vault)
+app:
+  seguridad:
+    api-key: ${API_KEY:123456}
+    header: x-api-key
+  negocio:
+    ipc: ${IPC:0.0520}          # IPC anual usado para renovar (5.20 %)
+  core:
+    base-url: ${CORE_BASE_URL:http://localhost:${server.port}}
+    timeout-ms: 3000
+
+logging:
+  level:
+    com.seguros.polizas: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{traceId:-}] %logger{36} - %msg%n"
